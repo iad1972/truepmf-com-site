@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://influences-terrorists-ear-differently.trycloudflare.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="whisperer-api-origin" content="https://influences-terrorists-ear-differently.trycloudflare.com">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#131a36" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0e1d" media="(prefers-color-scheme: dark)">
+  <title>Whisperer · TruePMF</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div id="login-view" class="login-view" hidden>
+    <main class="login-card">
+      <div class="wordmark">Whisperer</div>
+      <h1>Join the shared panel.</h1>
+      <p class="lede">Private session support for TruePMF. Your client context, live suggestions, and session follow-through.</p>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-name">You are</label>
+          <select id="login-name" name="name"><option>Ilya</option><option>Alex</option></select>
+        </div>
+        <div class="field">
+          <label for="login-token">Access token</label>
+          <input id="login-token" name="token" type="password" autocomplete="off" spellcheck="false" required placeholder="Paste your access token">
+        </div>
+        <p id="login-error" class="form-error" role="alert"></p>
+        <button class="button primary full" type="submit">Open Whisperer</button>
+      </form>
+      <p class="fine-print">This browser stays signed in until you sign out or clear its data.</p>
+    </main>
+  </div>
+
+  <div id="app-view" data-phase="idle" data-advice="idle" data-link="online" hidden>
+    <header class="app-header">
+      <a class="wordmark" href="./" aria-label="Whisperer home">Whisperer</a>
+      <div class="header-right">
+        <span id="connection-status" class="connection"><span class="status-dot"></span>Connecting</span>
+        <details id="account-menu" class="account">
+          <summary aria-label="Account and sharing">
+            <span id="viewer-name" class="viewer">Account</span>
+            <svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="account-menu">
+            <button id="invite-alex" class="menu-item" type="button">
+              <span class="menu-label">Copy a sign-in link for Alex</span>
+              <span class="menu-note">Single use. Nothing is sent: you pass the link on yourself.</span>
+            </button>
+            <button id="sign-out" class="menu-item" type="button">
+              <span class="menu-label">Sign out</span>
+              <span class="menu-note">This browser only. A running session keeps going.</span>
+            </button>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="band">
+        <div class="band-inner">
+          <section class="session" aria-label="Current session">
+            <div class="session-head">
+              <div class="session-title">
+                <h1 id="session-title">Ready when you are.</h1>
+                <p id="session-subtitle" class="session-sub">Choose a client and arm the listener.</p>
+              </div>
+              <div id="session-phase" class="phase-badge">No active session</div>
+            </div>
+            <p class="session-line"><span id="phone-label">Listener line not configured</span></p>
+            <div id="notice" class="notice" role="status" hidden></div>
+          </section>
+
+          <div class="band-row">
+            <section id="signal-strip" class="chain" aria-label="Session freshness">
+              <ol class="chain-stops">
+                <li class="stop"><span class="stop-label">Audio received</span><strong id="audio-clock">Not received</strong><span id="audio-detail" class="stop-detail">Waiting for listener</span></li>
+                <li class="stop"><span class="stop-label">Transcribed</span><strong id="transcript-clock">Not available</strong><span id="transcript-detail" class="stop-detail">No transcript yet</span></li>
+                <li class="stop"><span class="stop-label">Codex reviewed</span><strong id="reviewed-clock">Not reviewed</strong><span id="reviewed-detail" class="stop-detail">No review yet</span></li>
+              </ol>
+              <div class="time-left"><span class="stop-label">Time left</span><strong id="remaining-clock">—</strong><span id="time-detail" class="stop-detail">Not started</span></div>
+            </section>
+
+            <div id="session-controls" class="session-controls" hidden>
+              <button class="button ghost small" id="toggle-suggestions" type="button" title="Suggestions only. Listening and transcription are not affected.">Pause suggestions</button>
+              <button class="button ghost small" id="toggle-listening" type="button" title="Capture and transcription. A pause is recorded as a coverage gap.">Pause listening</button>
+              <button class="button ghost small" data-control="extend" type="button">Add 30 min</button>
+              <button class="button ghost-danger small" id="end-session" type="button">End session</button>
+            </div>
+          </div>
+
+          <div id="end-confirm" class="inline-confirm" hidden>
+            <p>End listening and begin the session handback?</p>
+            <div><button class="button danger small" id="confirm-end" type="button">End session</button><button class="button ghost small" id="cancel-end" type="button">Keep listening</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="deck">
+          <section class="setup" aria-labelledby="setup-heading">
+            <h2 id="setup-heading" class="setup-heading">Start a session</h2>
+            <form id="session-form" class="session-form">
+              <div class="field client-field"><label for="client-select">Client</label><select id="client-select" required><option value="">Choose a client</option></select></div>
+              <div class="field duration-field"><label for="duration">Session length</label><select id="duration"><option value="30">30 minutes</option><option value="60">1 hour</option><option value="90">90 minutes</option><option value="120" selected>2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option><option value="360">6 hours</option><option value="480">8 hours</option><option value="720">12 hours</option></select></div>
+              <button id="arm-button" class="button primary" type="submit">Arm listener</button>
+            </form>
+            <div class="setup-next"><p id="support-chat" class="setup-note" role="status"></p></div>
+          </section>
+
+          <section class="stage" aria-labelledby="advice-heading">
+            <div class="stage-head">
+              <h2 id="advice-heading" class="sr-only">The next useful move</h2>
+              <span id="suggestion-state" class="state-chip">Standing by</span>
+              <div id="active-call" class="active-call" hidden></div>
+            </div>
+            <div id="primary-cue" class="primary-cue empty"><h3>A quiet place for useful advice.</h3><p>Suggestions appear here when there is something worth acting on.</p></div>
+            <details id="other-cues" class="other-cues" hidden>
+              <summary><span id="other-cues-label">More suggestions</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+              <div id="other-cues-list"></div>
+            </details>
+          </section>
+
+          <section class="panel steer" aria-labelledby="steer-heading">
+            <div class="panel-heading"><h2 id="steer-heading">Shared direction</h2><span class="quiet-label">Ilya and Alex</span></div>
+            <div id="steering-list" class="steering-list" tabindex="0" aria-label="Shared direction messages"><p class="empty-line">A question, correction, or change of focus. Both of you see it here.</p></div>
+            <form id="steer-form" class="steer-form">
+              <label class="sr-only" for="steer-text">Steer the session</label>
+              <textarea id="steer-text" rows="3" placeholder="Ask a question or steer the session…" maxlength="4000" required></textarea>
+              <div class="form-footer"><span class="muted small-text">Shared with this session. <span class="kbd-hint">Ctrl or ⌘ + Enter sends.</span></span><button id="steer-submit" class="button primary small" type="submit">Send</button></div>
+            </form>
+            <div id="worker-status" class="worker-status" role="status"></div>
+          </section>
+
+          <div class="main-rest">
+            <details class="panel handoff-panel" id="handoff-details">
+              <summary class="panel-heading"><h2>Debrief and follow-through</h2><span id="handoff-status" class="status-chip">Not started</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+              <div id="handoff-body" class="panel-body"><p class="muted">After the session, follow the handback and resulting work here.</p></div>
+              <div class="handoff-get">
+                <a id="handoff-download" class="button primary" href="/api/handoff" hidden>Download Claude handback</a>
+                <p class="handoff-manual">Nothing is sent to Claude automatically. Download the handback and give it to the client's Claude conversation yourself.</p>
+              </div>
+            </details>
+
+            <details class="panel transcript-panel" id="transcript-details">
+              <summary class="panel-heading"><h2>Live transcript <span id="transcript-count" class="count">0</span></h2><svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+              <div class="transcript-toolbar"><span class="muted small-text">Transcript is provisional. Speaker labels may be uncertain.</span><button class="text-button" id="transcript-latest" type="button">Jump to latest</button></div>
+              <div id="transcript-list" class="transcript-list" tabindex="0" aria-label="Live transcript"><p class="empty-line">No transcript yet.</p></div>
+            </details>
+          </div>
+
+          <div class="side-rest">
+            <section class="panel context-panel" aria-labelledby="context-heading">
+              <div class="panel-heading"><h2 id="context-heading">Working context</h2><span id="context-version" class="quiet-label">Not loaded</span></div>
+              <div id="context-summary" class="panel-body"><p class="muted">Select or register the client's context before the session.</p></div>
+              <div class="panel-foot"><button class="text-button" id="manage-context" type="button">Edit client context</button></div>
+            </section>
+
+            <details id="call-tools" class="panel">
+              <summary class="panel-heading"><h2>Call boundary</h2><span class="summary-action">Mark or correct</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+              <div class="panel-body">
+                <p id="call-boundary-help" class="muted small-text">Mark or correct the start and end of a prospect call.</p>
+                <form id="call-start-form">
+                  <div class="field"><label for="call-contact">Contact, if known</label><input id="call-contact" placeholder="Name or company" maxlength="240"></div>
+                  <div class="button-row"><button class="button subtle small" id="call-start-button" type="submit">Mark call start</button><button class="button subtle small" id="call-end-button" type="button">Mark call end</button><button class="button subtle small" id="learn-beep" type="button">Learn connect beep</button></div>
+                </form>
+              </div>
+            </details>
+
+            <details id="gaps-details" class="panel gaps-panel" hidden>
+              <summary class="panel-heading"><h2>Coverage gaps <span id="gap-count" class="count">0</span></h2><svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+              <div id="gaps-list" class="panel-body"></div>
+            </details>
+          </div>
+        </div>
+
+        <details id="context-editor" class="panel context-editor">
+          <summary class="panel-heading"><h2>Client context setup</h2><span class="summary-action">Register or update</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <form id="context-form" class="context-form">
+            <div class="context-form-top">
+              <div class="field"><label for="context-client">Context to edit</label><select id="context-client"><option value="">New client</option></select></div>
+              <p class="muted small-text">Bind the exact Claude conversation. Use verified context and source links; keep uncertain claims labeled.</p>
+            </div>
+            <div class="two-fields">
+              <div class="field"><label for="context-name">Client name</label><input id="context-name" required maxlength="160" autocomplete="organization" placeholder="Client name"></div>
+              <div class="field"><label for="context-claude">Dedicated Claude conversation</label><input id="context-claude" type="url" required placeholder="https://claude.ai/chat/…" autocomplete="off"></div>
+            </div>
+            <div class="field"><label for="context-text">Working context</label><textarea id="context-text" rows="7" required placeholder="Session objective, experiment, prior evidence, decisions, open questions, and current permissions…"></textarea></div>
+            <div class="field"><label for="context-sources">Additional source links <span class="optional">optional</span></label><textarea id="context-sources" rows="3" placeholder="Session prep | https://…&#10;Client brief | file:///…"></textarea><span class="field-hint">The Claude conversation is included. Add other sources as: label | URL or file path.</span></div>
+            <div class="form-footer"><span id="context-save-note" class="muted small-text">Saving context does not start a session.</span><button class="button primary" type="submit">Save client context</button></div>
+          </form>
+        </details>
+
+        <footer class="app-footer"><span>Silent on the call. Shared with your team.</span><span id="last-sync">Waiting for first update</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div id="boot-view" class="boot-view"><span class="wordmark">Whisperer</span><p class="muted">Opening your session…</p></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
